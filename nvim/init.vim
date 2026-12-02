@@ -1,18 +1,18 @@
+lua <<EOF
+vim.g.loaded_netrw = 1
+vim.g.loaded_netrwPlugin = 1
+EOF
+
 set number
 set hlsearch
 set clipboard+=unnamedplus
-set ttyfast
 set splitright
 set splitbelow
 set cursorline
 set list
-set lcs=tab:'»,trail:·,lead:·,nbsp:␣
+set lcs=tab:»»,trail:·,lead:·,nbsp:␣
 set timeoutlen=1500
 let mapleader=","
-
-syntax on
-filetype plugin on
-filetype plugin indent on
 
 tnoremap <Esc> <C-\><C-n>
 
@@ -20,14 +20,13 @@ call plug#begin("~/.local/share/nvim/site/plugged")
  " Plugin Section
  Plug 'navarasu/onedark.nvim'
  Plug 'nvim-lua/plenary.nvim'
- Plug 'nvim-telescope/telescope.nvim', {'tag': '0.1.8'}
+ Plug 'nvim-telescope/telescope.nvim', {'tag': '0.2.1'}
  Plug 'nvim-telescope/telescope-file-browser.nvim'
- Plug 'nvim-treesitter/nvim-treesitter', {'do': ':TSUpdate'}
+ Plug 'nvim-treesitter/nvim-treesitter', {'branch': 'master', 'do': ':TSUpdate'}
  Plug 'nvim-tree/nvim-web-devicons'
  Plug 'nvim-tree/nvim-tree.lua'
  Plug 'lewis6991/gitsigns.nvim'
  Plug 'romgrk/barbar.nvim'
- Plug 'preservim/nerdcommenter'
  Plug 'mhinz/vim-startify'
  Plug 'akinsho/toggleterm.nvim', {'tag': '*'}
  Plug 'lukas-reineke/indent-blankline.nvim'
@@ -36,6 +35,7 @@ call plug#begin("~/.local/share/nvim/site/plugged")
  Plug 'hrsh7th/cmp-buffer'
  Plug 'hrsh7th/cmp-path'
  Plug 'hrsh7th/cmp-cmdline'
+ Plug 'petertriho/cmp-git'
  Plug 'hrsh7th/cmp-vsnip'
  Plug 'hrsh7th/nvim-cmp'
  Plug 'hrsh7th/vim-vsnip'
@@ -47,9 +47,24 @@ call plug#end()
 colorscheme onedark
 
 lua <<EOF
-require('telescope').setup{file_browser = {theme = 'ivy'}}
+require('telescope').setup{extensions = {file_browser = {theme = 'ivy'}}}
 require('telescope').load_extension 'file_browser'
-require('toggleterm').setup{open_mapping = [[<c-\>]]}
+local tb = require('telescope.builtin')
+vim.keymap.set('n', '<leader>ff', tb.find_files, {desc = 'Telescope find files'})
+vim.keymap.set('n', '<leader>fg', tb.live_grep,  {desc = 'Telescope live grep'})
+vim.keymap.set('n', '<leader>fb', tb.buffers,    {desc = 'Telescope buffers'})
+vim.keymap.set('n', '<leader>fh', tb.help_tags,  {desc = 'Telescope help tags'})
+vim.keymap.set('n', '<leader>fe', '<cmd>Telescope file_browser<cr>', {desc = 'Telescope file browser'})
+require('toggleterm').setup{
+  open_mapping = [[<leader>t]],
+  insert_mappings = false,
+  terminal_mappings = false,
+}
+require('gitsigns').setup()
+require('nvim-treesitter.configs').setup{
+  highlight = {enable = true},
+}
+require('cmp_git').setup()
 require('nvim-tree').setup({
   hijack_cursor = true,
   filters = {
@@ -59,9 +74,7 @@ require('nvim-tree').setup({
     highlight_opened_files = "icon",
   },
 })
-vim.g.loaded_netrw = 1
-vim.g.loaded_netrwPlugin = 1
-vim.api.nvim_set_keymap("n", "<C-_>", ":NvimTreeToggle<cr>", {silent = true, noremap = true})
+vim.api.nvim_set_keymap("n", "<leader>e", ":NvimTreeToggle<cr>", {silent = true, noremap = true})
 require('barbar').setup{sidebar_filetypes = {NvimTree = true}}
 require('ibl').setup()
 require('neoclip').setup()
@@ -123,15 +136,14 @@ lua <<EOF
     })
   })
 --[[
-  -- Set up lspconfig.
-  local capabilities = require('cmp_nvim_lsp').default_capabilities()
-  -- Replace <YOUR_LSP_SERVER> with each lsp server you've enabled.
-  require('lspconfig')['pyright'].setup {
-    capabilities = capabilities
-  }
-  require('lspconfig')['tsserver'].setup {
-    capabilities = capabilities
-  }
+  -- Set up LSP (Neovim 0.11+). nvim-lspconfig provides the server
+  -- definitions; vim.lsp.config/enable replaces require('lspconfig').x.setup.
+  -- Apply cmp capabilities to every server:
+  vim.lsp.config('*', {
+    capabilities = require('cmp_nvim_lsp').default_capabilities(),
+  })
+  -- Enable each server you have installed:
+  vim.lsp.enable({ 'pyright', 'ts_ls' })
 --]]
 EOF
 
@@ -139,7 +151,12 @@ let g:startify_custom_header = []
 let g:vsnip_filetypes = {}
 
 lua <<EOF
+  -- copy via OSC 52 (Windows Terminal / tmux); paste from nvim's own
+  -- unnamed register, since most terminals don't answer OSC 52 reads
   local osc52 = require('vim.ui.clipboard.osc52')
+  local function paste()
+    return { vim.fn.split(vim.fn.getreg(''), '\n'), vim.fn.getregtype('') }
+  end
   vim.g.clipboard = {
     name = 'OSC 52',
     copy = {
@@ -147,8 +164,8 @@ lua <<EOF
       ['*'] = osc52.copy('*'),
     },
     paste = {
-      ['+'] = osc52.paste('+'),
-      ['*'] = osc52.paste('*'),
+      ['+'] = paste,
+      ['*'] = paste,
     },
   }
 EOF
