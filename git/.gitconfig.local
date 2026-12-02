@@ -1,0 +1,7 @@
+[user]
+	signingkey =
+[credential]
+	# Linux
+	helper = cache --timeout=3600
+	# Windows
+	# helper = manager
