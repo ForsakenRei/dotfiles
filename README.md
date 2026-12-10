@@ -2,13 +2,13 @@
 My dotfiles for Linux and Windows
 
 ## Components
-- zsh
-- tmux
+- zsh (5.1+)
+- powerlevel10k
+- tmux (2.6+)
+- neovim (0.12+)
 - git
 - vscode
-- neovim
-- rime
-- broot
 - btop
 - midnight commander
+- broot
 - rime
