@@ -16,33 +16,46 @@ let mapleader=","
 
 tnoremap <Esc> <C-\><C-n>
 
-call plug#begin("~/.local/share/nvim/site/plugged")
- " Plugin Section
- Plug 'navarasu/onedark.nvim'
- Plug 'nvim-lua/plenary.nvim'
- Plug 'nvim-telescope/telescope.nvim', {'tag': '0.2.1'}
- Plug 'nvim-telescope/telescope-file-browser.nvim'
- Plug 'nvim-treesitter/nvim-treesitter', {'branch': 'master', 'do': ':TSUpdate'}
- Plug 'nvim-tree/nvim-web-devicons'
- Plug 'nvim-tree/nvim-tree.lua'
- Plug 'lewis6991/gitsigns.nvim'
- Plug 'romgrk/barbar.nvim'
- Plug 'mhinz/vim-startify'
- Plug 'akinsho/toggleterm.nvim', {'tag': '*'}
- Plug 'lukas-reineke/indent-blankline.nvim'
- Plug 'AckslD/nvim-neoclip.lua'
- Plug 'hrsh7th/cmp-nvim-lsp'
- Plug 'hrsh7th/cmp-buffer'
- Plug 'hrsh7th/cmp-path'
- Plug 'hrsh7th/cmp-cmdline'
- Plug 'petertriho/cmp-git'
- Plug 'hrsh7th/cmp-vsnip'
- Plug 'hrsh7th/nvim-cmp'
- Plug 'hrsh7th/vim-vsnip'
- Plug 'neovim/nvim-lspconfig'
- Plug 'sbdchd/neoformat'
- Plug 'cohama/lexima.vim'
-call plug#end()
+lua <<EOF
+vim.api.nvim_create_autocmd('PackChanged', {
+  callback = function(ev)
+    local name, kind = ev.data.spec.name, ev.data.kind
+    if name == 'nvim-treesitter' and (kind == 'install' or kind == 'update') then
+      if not ev.data.active then vim.cmd.packadd('nvim-treesitter') end
+      vim.cmd('TSUpdate')
+    end
+  end,
+})
+
+local gh = function(repo) return 'https://github.com/' .. repo end
+
+vim.pack.add({
+  gh('navarasu/onedark.nvim'),
+  gh('nvim-lua/plenary.nvim'),
+  { src = gh('nvim-telescope/telescope.nvim'), version = 'v0.2.1' },
+  gh('nvim-telescope/telescope-file-browser.nvim'),
+  { src = gh('nvim-treesitter/nvim-treesitter'), version = 'master' },
+  gh('nvim-tree/nvim-web-devicons'),
+  gh('nvim-tree/nvim-tree.lua'),
+  gh('lewis6991/gitsigns.nvim'),
+  gh('romgrk/barbar.nvim'),
+  gh('mhinz/vim-startify'),
+  { src = gh('akinsho/toggleterm.nvim'), version = vim.version.range('*') },
+  gh('lukas-reineke/indent-blankline.nvim'),
+  gh('AckslD/nvim-neoclip.lua'),
+  gh('hrsh7th/cmp-nvim-lsp'),
+  gh('hrsh7th/cmp-buffer'),
+  gh('hrsh7th/cmp-path'),
+  gh('hrsh7th/cmp-cmdline'),
+  gh('petertriho/cmp-git'),
+  gh('hrsh7th/cmp-vsnip'),
+  gh('hrsh7th/nvim-cmp'),
+  gh('hrsh7th/vim-vsnip'),
+  gh('neovim/nvim-lspconfig'),
+  gh('sbdchd/neoformat'),
+  gh('cohama/lexima.vim'),
+})
+EOF
 
 colorscheme onedark
 
