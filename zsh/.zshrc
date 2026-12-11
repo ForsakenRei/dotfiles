@@ -72,17 +72,10 @@ alias sctl="systemctl"
 
 # conditional alias
 if (( $+commands[eza] )); then
-    if [[ $CPUTYPE == x86_64 ]]; then
-        alias ll="eza --icons --git -lhg --group-directories-first"
-        alias la="eza --icons --git -lahg --group-directories-first"
-        alias ld="eza --icons --git -lahgD"
-        alias lf="eza --icons --git -lahg | rg -v '^d'"
-    elif [[ $CPUTYPE == aarch64 ]]; then
-        alias ll="eza --icons -lhg --group-directories-first"
-        alias la="eza --icons -lahg --group-directories-first"
-        alias ld="eza --icons -lahgD"
-        alias lf="eza --icons -lahg | rg -v '^d'"
-    fi
+    alias ll="eza --icons --git -lhg --group-directories-first"
+    alias la="eza --icons --git -lahg --group-directories-first"
+    alias ld="eza --icons --git -lahgD"
+    alias lf="eza --icons --git -lahg | rg -v '^d'"
 else
     alias ll="ls -lh --group-directories-first"
     alias la="ls -lah --group-directories-first"
