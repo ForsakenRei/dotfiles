@@ -32,9 +32,9 @@ local gh = function(repo) return 'https://github.com/' .. repo end
 vim.pack.add({
   gh('navarasu/onedark.nvim'),
   gh('nvim-lua/plenary.nvim'),
-  { src = gh('nvim-telescope/telescope.nvim'), version = 'v0.2.1' },
+  { src = gh('nvim-telescope/telescope.nvim'), version = 'v0.2.2' },
   gh('nvim-telescope/telescope-file-browser.nvim'),
-  { src = gh('nvim-treesitter/nvim-treesitter'), version = 'master' },
+  gh('nvim-treesitter/nvim-treesitter'),
   gh('nvim-tree/nvim-web-devicons'),
   gh('nvim-tree/nvim-tree.lua'),
   gh('lewis6991/gitsigns.nvim'),
